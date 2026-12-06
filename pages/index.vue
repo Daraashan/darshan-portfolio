@@ -1,357 +1,216 @@
 <template>
   <main>
-    <!-- NAV -->
-    <nav>
-      <span class="nav-name">Darshan</span>
-      <div class="nav-links">
-        <a href="#work">experience</a>
-        <a href="#photos">photos</a>
-        <a href="#about">about</a>
-        <a href="#writing">writing</a>
-        <a href="/now" class="nav-now">now →</a>
-        <button class="theme-toggle" @click="toggleTheme">{{ dark ? '☀︎' : '☽' }}</button>
-      </div>
-    </nav>
+    <SiteHeader />
 
-    <!-- HERO -->
-    <section class="hero">
-      <img src="/avatar.jpeg" class="hero-avatar" alt="Darshan" />
-      <h1 class="hero-name">Darshan</h1>
-      <p class="hero-line">exploring &amp; cooking</p>
-      <p class="hero-bio">love tokenmaxxing</p>
-      <a href="/now" class="now-pill">
-        <span class="now-dot" />
-        <span>what I'm doing now →</span>
-      </a>
-      <div class="hero-live">
-        <SpotifyWidget />
-        <WeatherWidget />
+    <section class="wrap hero">
+      <h1 class="hero-title">
+        I build the machines that bring deals in.
+        <span class="muted">Growth at Pazy. Before that, the first sales hire at DevDynamics.</span>
+      </h1>
+      <p class="hero-body">Lead-gen, outbound and paid, wired together with a lot of Claude. Off the clock it's cooking, films and long walks around Bangalore.</p>
+      <StatusLine />
+      <PipelineLive class="hero-pipe" />
+      <div class="hero-ctas">
+        <NuxtLink to="/work/lead-to-demo" class="btn-primary">How I built this <span aria-hidden="true">→</span></NuxtLink>
+        <button class="btn-ghost" @click="copy">{{ copied ? 'Email copied ✓' : 'Copy my email' }}</button>
       </div>
     </section>
 
-    <!-- EXPERIENCE -->
-    <section id="work" class="section" ref="workRef" :class="{ visible: workVisible }">
-      <div class="section-heading-row">
-        <h2 class="section-heading">Experience</h2>
-        <span v-if="editing" class="drag-hint">drag to reorder</span>
-      </div>
-      <div class="work-list">
-        <div v-for="(p, i) in projects" :key="p.title" class="work-item"
-          :class="{ dragging: dragIndex === i, dragover: dragOverIndex === i && dragIndex !== i, draggable: editing }"
-          :draggable="editing"
-          @dragstart="onDragStart(i)" @dragover.prevent="onDragOver(i)" @dragend="onDragEnd" @drop="onDrop(i)">
-          <span v-if="editing" class="drag-handle">⠿</span>
-          <div class="work-item-left">
-            <span class="work-title">{{ p.title }}</span>
-            <span class="work-desc">{{ p.desc }}</span>
+    <div class="wrap">
+      <section ref="r1" class="sect reveal" :class="{ in: s1 }">
+        <h2 class="sect-label">Work</h2>
+        <div>
+          <component :is="w.href ? NuxtLink : 'div'" v-for="w in work" :key="w.title" :to="w.href || undefined" class="row work-row">
+            <span class="work-left"><span class="row-title">{{ w.title }}</span><span class="row-sub">{{ w.sub }}</span></span>
+            <span class="row-meta">{{ w.meta }} <span v-if="w.href" class="arrow" aria-hidden="true">↗</span></span>
+          </component>
+        </div>
+      </section>
+
+      <section ref="r2" class="sect reveal" :class="{ in: s2 }">
+        <h2 class="sect-label">Experience</h2>
+        <div>
+          <div v-for="e in experience" :key="e.company" class="row work-row">
+            <span class="work-left"><span class="row-title">{{ e.role }}</span><span class="row-sub">{{ e.company }}</span></span>
+            <span class="row-meta">{{ e.dates }}</span>
           </div>
-          <span class="work-year">{{ p.year }}</span>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- PHOTOS -->
-    <section id="photos" class="section" ref="photosRef" :class="{ visible: photosVisible }">
-      <h2 class="section-heading">Photos</h2>
-      <p class="section-sub">A few things I've seen.</p>
-      <div class="photo-grid">
-        <div v-for="(photo, i) in photos" :key="i" class="photo-cell polaroid" :class="photo.size" :style="{ '--tilt': photo.tilt + 'deg' }" @click="lightboxIndex = i">
-          <img v-if="photo.src" :src="photo.src" :alt="photo.alt" loading="lazy" />
-          <div v-else class="photo-placeholder"><span>add photo</span></div>
+      <section ref="r6" class="sect reveal" :class="{ in: s6 }">
+        <h2 class="sect-label">Reading</h2>
+        <div>
+          <p class="sect-lede">What shaped how I do growth.</p>
+          <div v-for="b in reading" :key="b.title" class="row work-row">
+            <span class="work-left"><span class="row-title">{{ b.title }} <span class="row-sub">· {{ b.author }}</span></span><span class="row-sub">{{ b.why }}</span></span>
+            <span class="row-meta mono">{{ b.type.toLowerCase() }}</span>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- LIGHTBOX -->
+      <section ref="r3" class="sect reveal" :class="{ in: s3 }">
+        <h2 class="sect-label">Seen lately</h2>
+        <div class="photos">
+          <button v-for="(p, i) in photos" :key="p" class="photo" :aria-label="`Open photo ${i + 1}`" @click="lightbox = i">
+            <img :src="p" alt="" loading="lazy">
+          </button>
+        </div>
+      </section>
+
+      <section ref="r4" class="sect reveal" :class="{ in: s4 }">
+        <h2 class="sect-label">Watching</h2>
+        <div class="stack-gap">
+          <Letterboxd />
+          <a href="https://letterboxd.com/darshanfinn" target="_blank" rel="noopener" class="mono muted link">more on Letterboxd ↗</a>
+        </div>
+      </section>
+
+      <section ref="r5" class="sect reveal" :class="{ in: s5 }">
+        <h2 class="sect-label">Go experience</h2>
+        <div>
+          <button v-for="r in recs" :key="r.title" class="row rec" @click="toggleRec(r.title)">
+            <span class="rec-body">
+              <Transition name="swap" mode="out-in">
+                <span v-if="openRec === r.title" :key="quote(r)" class="rec-quote">“{{ quote(r) }}”</span>
+                <span v-else key="t"><span class="row-title">{{ r.title }}</span> <span class="row-sub">· {{ r.meta }}</span></span>
+              </Transition>
+            </span>
+            <span class="row-meta mono">{{ openRec === r.title ? 'tap again' : r.type.toLowerCase() }}</span>
+          </button>
+        </div>
+      </section>
+
+      <section id="contact" ref="r7" class="sect reveal" :class="{ in: s7 }">
+        <h2 class="sect-label">Contact</h2>
+        <div>
+          <p class="contact-lede">Growth chat, a book rec or a film rec. I reply.</p>
+          <button class="row contact-row" @click="copy">
+            <span class="row-title">{{ EMAIL }}</span><span class="row-meta mono">{{ copied ? 'copied ✓' : 'copy' }}</span>
+          </button>
+          <a v-for="c in contacts" :key="c.label" :href="c.href" target="_blank" rel="noopener" class="row contact-row">
+            <span class="row-title">{{ c.label }}</span><span class="row-meta">{{ c.handle }} <span class="arrow" aria-hidden="true">↗</span></span>
+          </a>
+        </div>
+      </section>
+    </div>
+
+    <SiteFooter />
+
     <Teleport to="body">
-      <Transition name="lb">
-        <div v-if="lightboxIndex !== null" class="lightbox" @click.self="lightboxIndex = null">
-          <button class="lb-close" @click="lightboxIndex = null">✕</button>
-          <button class="lb-prev" @click="lightboxIndex = (lightboxIndex - 1 + photos.length) % photos.length">‹</button>
-          <img :src="photos[lightboxIndex].src" class="lb-img" />
-          <button class="lb-next" @click="lightboxIndex = (lightboxIndex + 1) % photos.length">›</button>
+      <Transition name="fade">
+        <div v-if="lightbox !== null" class="lightbox" role="dialog" aria-modal="true" aria-label="Photo" @click.self="lightbox = null">
+          <button class="lb-btn lb-close" aria-label="Close" @click="lightbox = null">✕</button>
+          <button class="lb-btn lb-prev" aria-label="Previous photo" @click="step(-1)">‹</button>
+          <img :src="photos[lightbox]" alt="" class="lb-img">
+          <button class="lb-btn lb-next" aria-label="Next photo" @click="step(1)">›</button>
         </div>
       </Transition>
     </Teleport>
-
-    <!-- LETTERBOXD -->
-    <section class="section" ref="filmsRef" :class="{ visible: filmsVisible }">
-      <h2 class="section-heading">Watching</h2>
-      <p class="section-sub">Recently on <a href="https://letterboxd.com/darshanfinn" target="_blank" class="lb-link">Letterboxd</a>.</p>
-      <Letterboxd />
-    </section>
-
-    <!-- ABOUT -->
-    <section id="about" class="section" ref="aboutRef" :class="{ visible: aboutVisible }">
-      <h2 class="section-heading">About</h2>
-      <div class="about-body">
-        <p>Somewhere between the launches. I work in growth and go-to-market, mostly lead-gen and outbound, building the systems that bring deals in and then quietly run themselves.</p>
-      </div>
-    </section>
-
-    <!-- WRITING -->
-    <section id="writing" class="section" ref="writingRef" :class="{ visible: writingVisible }">
-      <h2 class="section-heading">Writing</h2>
-      <p class="empty-note">Nothing published yet.</p>
-    </section>
-
-    <!-- RECOMMENDATIONS -->
-    <section class="section" ref="recsRef" :class="{ visible: recsVisible }">
-      <h2 class="section-heading">Recommendations</h2>
-      <p class="section-sub">Things I think everyone should experience.</p>
-      <div class="recs-list">
-        <div v-for="rec in recs" :key="rec.title" class="rec-item" @click="toggleRec(rec.title)">
-          <span class="rec-type">{{ rec.type }}</span>
-          <div class="rec-body">
-            <Transition name="rec-swap" mode="out-in">
-              <span v-if="openRec === rec.title" class="rec-quote" :key="currentQuote(rec)">{{ currentQuote(rec) }}</span>
-              <div v-else class="rec-titles" :key="'t-' + rec.title">
-                <span class="rec-title">{{ rec.title }}</span>
-                <span class="rec-meta">{{ rec.meta }}</span>
-              </div>
-            </Transition>
-          </div>
-          <span class="rec-hint">{{ openRec === rec.title ? 'tap for more' : '↗' }}</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- CONTACT -->
-    <section id="contact" class="section" ref="contactRef" :class="{ visible: contactVisible }">
-      <h2 class="section-heading">Contact</h2>
-      <div class="contact-list">
-        <button class="contact-item" @click="copyEmail">
-          <span class="contact-label">Email</span>
-          <span class="contact-val">darshanruparel420@gmail.com <span class="copy-hint">{{ copied ? 'copied ✓' : 'click to copy' }}</span></span>
-        </button>
-        <a href="https://x.com/darshanfin" target="_blank" class="contact-item">
-          <span class="contact-label">Twitter</span>
-          <span class="contact-val">@darshanfin</span>
-        </a>
-        <a href="https://www.linkedin.com/in/darshan-ruparel/" target="_blank" class="contact-item">
-          <span class="contact-label">LinkedIn</span>
-          <span class="contact-val">/in/darshan-ruparel</span>
-        </a>
-        <a href="https://github.com/Daraashan" target="_blank" class="contact-item">
-          <span class="contact-label">GitHub</span>
-          <span class="contact-val">@Daraashan</span>
-        </a>
-      </div>
-    </section>
-
-    <footer>
-      <span>Darshan · {{ new Date().getFullYear() }}</span>
-      <div class="footer-right">
-        <button class="pspsps-btn" @click="onPspsps">pss pss pss 🐱</button>
-        <a href="/now" class="footer-now">now →</a>
-      </div>
-    </footer>
   </main>
 </template>
 
 <script setup lang="ts">
-const { editing } = useEditMode()
-function onPspsps() { triggerCat() }
+import { experience, photos, recs, reading } from '~/data/site'
 
-const dark = ref(false)
-onMounted(() => {
-  dark.value = localStorage.getItem('theme') === 'dark'
-  document.documentElement.setAttribute('data-theme', dark.value ? 'dark' : 'light')
-})
-function toggleTheme() {
-  dark.value = !dark.value
-  const t = dark.value ? 'dark' : 'light'
-  document.documentElement.setAttribute('data-theme', t)
-  localStorage.setItem('theme', t)
-}
+const NuxtLink = resolveComponent('NuxtLink')
+const { copied, copy } = useCopyEmail()
 
-const copied = ref(false)
-function copyEmail() {
-  navigator.clipboard.writeText('darshanruparel420@gmail.com')
-  copied.value = true
-  setTimeout(() => copied.value = false, 2000)
-}
-
-function useFade() {
-  const el = ref<HTMLElement | null>(null)
-  const visible = ref(false)
-  onMounted(() => {
-    if (!el.value) return
-    const ob = new IntersectionObserver(([e]) => { if (e.isIntersecting) { visible.value = true; ob.disconnect() } }, { threshold: 0.08 })
-    ob.observe(el.value)
-  })
-  return { el, visible }
-}
-
-const { el: workRef, visible: workVisible } = useFade()
-const { el: photosRef, visible: photosVisible } = useFade()
-const { el: filmsRef, visible: filmsVisible } = useFade()
-const { el: aboutRef, visible: aboutVisible } = useFade()
-const { el: writingRef, visible: writingVisible } = useFade()
-const { el: recsRef, visible: recsVisible } = useFade()
-const { el: contactRef, visible: contactVisible } = useFade()
-
-const DEFAULT_PROJECTS = [
-  { title: 'Sales & GTM',             desc: 'Pazy · Full-time',        year: 'Sep 2025 – Now' },
-  { title: 'Founding SDR',            desc: 'DevDynamics · Full-time', year: 'Jul 2024 – Sep 2025' },
-  { title: 'Sales & Marketing Intern',desc: 'Exotel · Internship',     year: 'Feb 2024 – Jul 2024' },
+const work = [
+  { title: 'Lead-to-demo machine', sub: 'Meta ads to AI callbacks to booked demos, end to end', meta: 'Pazy · 2025', href: '/work/lead-to-demo' },
+  { title: 'Things I stopped doing by hand', sub: 'Three chores that now run themselves, before and after', meta: 'Automations', href: '/automations' },
+  { title: 'Outbound from zero', sub: 'First sales hire: ICP, lists, sequences, first meetings', meta: 'DevDynamics · 2024', href: '' },
 ]
-const projects = ref(DEFAULT_PROJECTS)
+const contacts = [
+  { label: 'LinkedIn', handle: 'darshan-ruparel', href: 'https://www.linkedin.com/in/darshan-ruparel/' },
+  { label: 'X', handle: '@darshanfin', href: 'https://x.com/darshanfin' },
+  { label: 'GitHub', handle: '@Daraashan', href: 'https://github.com/Daraashan' },
+]
+
+const { el: r1, shown: s1 } = useReveal()
+const { el: r2, shown: s2 } = useReveal()
+const { el: r3, shown: s3 } = useReveal()
+const { el: r4, shown: s4 } = useReveal()
+const { el: r5, shown: s5 } = useReveal()
+const { el: r6, shown: s6 } = useReveal()
+const { el: r7, shown: s7 } = useReveal()
+
+const lightbox = ref<number | null>(null)
+const step = (d: number) => { if (lightbox.value !== null) lightbox.value = (lightbox.value + d + photos.length) % photos.length }
 onMounted(() => {
-  const saved = localStorage.getItem('projects-order')
-  if (saved) { try { projects.value = JSON.parse(saved) } catch {} }
+  const onKey = (e: KeyboardEvent) => {
+    if (lightbox.value === null) return
+    if (e.key === 'Escape') lightbox.value = null
+    if (e.key === 'ArrowRight') step(1)
+    if (e.key === 'ArrowLeft') step(-1)
+  }
+  window.addEventListener('keydown', onKey)
+  onUnmounted(() => window.removeEventListener('keydown', onKey))
 })
 
-const dragIndex = ref<number | null>(null)
-const dragOverIndex = ref<number | null>(null)
-function onDragStart(i: number) { dragIndex.value = i }
-function onDragOver(i: number) { dragOverIndex.value = i }
-function onDragEnd() { dragIndex.value = null; dragOverIndex.value = null }
-function onDrop(toIndex: number) {
-  const from = dragIndex.value
-  if (from === null || from === toIndex) return
-  const arr = [...projects.value]
-  const [moved] = arr.splice(from, 1)
-  arr.splice(toIndex, 0, moved)
-  projects.value = arr
-  localStorage.setItem('projects-order', JSON.stringify(arr))
-  dragIndex.value = null; dragOverIndex.value = null
-}
-
-const photos = [
-  { src: '/photos/1.jpeg', alt: '', size: 'tall',  tilt: -1.5 },
-  { src: '/photos/2.jpeg', alt: '', size: '',       tilt:  1.2 },
-  { src: '/photos/3.jpeg', alt: '', size: '',       tilt: -0.8 },
-  { src: '/photos/4.jpeg', alt: '', size: 'wide',   tilt:  0.6 },
-  { src: '/photos/5.jpeg', alt: '', size: '',       tilt: -1.8 },
-]
-
-const recs = [
-  { type: 'Film', title: 'Good Will Hunting', meta: 'Gus Van Sant · 1997', quotes: [
-    "It's not your fault.",
-    "You're not perfect, sport. And let me save you the suspense: this girl you met, she isn't perfect either.",
-    "Some people can't believe in themselves until someone else believes in them first.",
-    "Do you like apples? Well I got her number. How do you like them apples?",
-  ]},
-  { type: 'Song', title: "I Forgot More Than You'll Ever Know", meta: 'Bob Dylan', quotes: [
-    "I forgot more than you'll ever know about her.",
-    "You think you know her but you don't know a thing.",
-    "The memories I've lost outweigh all you've found.",
-  ]},
-  { type: 'Book', title: 'Steve Jobs', meta: 'Walter Isaacson', quotes: [
-    "Stay hungry, stay foolish.",
-    "Creativity is just connecting things.",
-    "People who are crazy enough to think they can change the world are the ones who do.",
-    "Real artists ship.",
-    "The journey is the reward.",
-  ]},
-]
 const openRec = ref<string | null>(null)
-const recIndexes = ref<Record<string, number>>({})
+const recIndex = ref<Record<string, number>>({})
 function toggleRec(title: string) {
   if (openRec.value === title) {
-    const rec = recs.find(r => r.title === title)!
-    recIndexes.value[title] = ((recIndexes.value[title] ?? 0) + 1) % rec.quotes.length
-  } else {
-    openRec.value = title
-  }
+    const r = recs.find(x => x.title === title)!
+    recIndex.value[title] = ((recIndex.value[title] ?? 0) + 1) % r.quotes.length
+  } else openRec.value = title
 }
-function currentQuote(rec: typeof recs[0]) {
-  return rec.quotes[recIndexes.value[rec.title] ?? 0]
-}
-
-const lightboxIndex = ref<number | null>(null)
-onMounted(() => {
-  window.addEventListener('keydown', (e) => {
-    if (lightboxIndex.value === null) return
-    if (e.key === 'Escape') lightboxIndex.value = null
-    if (e.key === 'ArrowRight') lightboxIndex.value = (lightboxIndex.value + 1) % photos.length
-    if (e.key === 'ArrowLeft') lightboxIndex.value = (lightboxIndex.value - 1 + photos.length) % photos.length
-  })
-})
+const quote = (r: typeof recs[number]) => r.quotes[recIndex.value[r.title] ?? 0]
 </script>
 
 <style scoped>
-main{max-width:640px;margin:0 auto;padding:0 24px 80px}
-nav{display:flex;justify-content:space-between;align-items:center;padding:40px 0 0}
-.nav-name{font-family:var(--font-serif);font-size:16px}
-.nav-links{display:flex;gap:24px;align-items:center}
-.nav-links a{font-size:13px;color:var(--muted);transition:color .15s}
-.nav-links a:hover{color:var(--text)}
-.nav-now{color:var(--text)!important}
-.theme-toggle{background:none;border:none;cursor:pointer;font-size:15px;color:var(--muted);padding:0;line-height:1;transition:color .15s}
-.theme-toggle:hover{color:var(--text)}
-.hero{padding:100px 0 80px}
-.hero-avatar{width:52px;height:52px;border-radius:50%;object-fit:cover;margin-bottom:20px;display:block}
-.hero-name{font-family:var(--font-serif);font-size:clamp(48px,10vw,80px);font-weight:400;line-height:1;letter-spacing:-.02em;margin-bottom:12px}
-.hero-line{font-size:18px;color:var(--muted);margin-bottom:28px}
-.hero-bio{font-size:15px;color:var(--muted);line-height:1.7;max-width:400px;margin-bottom:28px}
-.now-pill{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:999px;padding:7px 14px;font-size:13px;color:var(--muted);transition:color .15s,border-color .15s}
-.now-pill:hover{color:var(--text);border-color:#ccc}
-.now-dot{width:6px;height:6px;border-radius:50%;background:#22c55e;animation:pulse 2.5s ease-in-out infinite}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
-.hero-live{margin-top:24px;display:flex;flex-direction:column;gap:12px}
-.section{padding:64px 0;border-top:1px solid var(--border);opacity:0;transform:translateY(20px);transition:opacity .55s ease,transform .55s ease}
-.section.visible{opacity:1;transform:translateY(0)}
-.section-heading{font-family:var(--font-serif);font-size:22px;font-weight:400}
-.section-heading-row{display:flex;align-items:baseline;gap:12px;margin-bottom:8px}
-.section-sub{font-size:14px;color:var(--muted);margin-bottom:28px}
-.drag-hint{font-size:11px;color:var(--muted)}
-.work-list{display:flex;flex-direction:column}
-.work-item{display:flex;justify-content:space-between;align-items:baseline;gap:24px;padding:16px 0;border-bottom:1px solid var(--border)}
-.work-item-left{display:flex;flex-direction:column;gap:4px}
-.work-title{font-size:15px;color:var(--text)}
-.work-desc{font-size:13px;color:var(--muted)}
-.work-year{font-size:13px;color:var(--muted);white-space:nowrap;flex-shrink:0}
-.drag-handle{font-size:16px;color:var(--muted);cursor:grab;user-select:none;margin-right:8px;flex-shrink:0}
-.work-item.dragging{opacity:.35}
-.work-item.dragover{border-bottom-color:var(--text);border-bottom-width:2px}
-.photo-grid{display:grid;grid-template-columns:1fr 1fr 1fr;grid-auto-rows:180px;gap:16px;padding:16px 8px}
-.photo-cell.tall{grid-row:span 2}
-.photo-cell.wide{grid-column:span 2}
-.polaroid{background:#fff;padding:8px 8px 28px;box-shadow:0 2px 8px rgba(0,0,0,.10),0 1px 2px rgba(0,0,0,.06);transform:rotate(var(--tilt));transition:transform .25s ease,box-shadow .25s ease;cursor:pointer;overflow:visible}
-.polaroid:hover{transform:rotate(0deg) scale(1.04);box-shadow:0 8px 24px rgba(0,0,0,.15);z-index:2}
-.polaroid img{width:100%;height:100%;object-fit:cover;display:block}
-.photo-placeholder{width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#f0ece6}
-.photo-placeholder span{font-size:11px;color:#bbb}
-.lightbox{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:99999;display:flex;align-items:center;justify-content:center}
-.lb-img{max-width:90vw;max-height:90vh;object-fit:contain;border-radius:2px}
-.lb-close{position:absolute;top:24px;right:28px;background:none;border:none;color:#fff;font-size:20px;cursor:pointer;opacity:.6;transition:opacity .15s}
-.lb-close:hover{opacity:1}
-.lb-prev,.lb-next{position:absolute;background:none;border:none;color:#fff;font-size:48px;cursor:pointer;opacity:.4;transition:opacity .15s;padding:0 24px;top:50%;transform:translateY(-50%)}
-.lb-prev{left:0}.lb-next{right:0}
-.lb-prev:hover,.lb-next:hover{opacity:1}
-.lb-enter-active,.lb-leave-active{transition:opacity .2s}
-.lb-enter-from,.lb-leave-to{opacity:0}
-.lb-link{text-decoration:underline;text-underline-offset:3px}
-.about-body{display:flex;flex-direction:column;gap:16px}
-.about-body p{font-size:15px;color:var(--muted);line-height:1.75}
-.empty-note{font-size:14px;color:var(--muted)}
-.recs-list{display:flex;flex-direction:column}
-.rec-item{display:flex;align-items:center;gap:24px;padding:16px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:opacity .15s}
-.rec-item:hover{opacity:.7}
-.rec-type{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;width:40px;flex-shrink:0}
-.rec-body{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
-.rec-titles{display:flex;flex-direction:column;gap:3px}
-.rec-title{font-size:15px;color:var(--text)}
-.rec-meta{font-size:13px;color:var(--muted)}
-.rec-quote{font-size:15px;color:var(--text);font-family:var(--font-serif);font-style:italic;line-height:1.5}
-.rec-hint{font-size:12px;color:var(--muted);flex-shrink:0}
-.rec-swap-enter-active,.rec-swap-leave-active{transition:opacity .2s,transform .2s}
-.rec-swap-enter-from{opacity:0;transform:translateY(4px)}
-.rec-swap-leave-to{opacity:0;transform:translateY(-4px)}
-.contact-list{display:flex;flex-direction:column}
-.contact-item{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid var(--border);transition:color .15s;width:100%;background:none;border-top:none;border-left:none;border-right:none;cursor:pointer;font-family:var(--font-sans);font-size:inherit;color:inherit;text-align:left}
-.contact-item:hover{color:var(--text)}
-.contact-label{font-size:13px;color:var(--muted)}
-.contact-val{font-size:14px;display:flex;align-items:center;gap:10px}
-.copy-hint{font-size:11px;color:var(--muted);opacity:0;transition:opacity .2s}
-.contact-item:hover .copy-hint{opacity:1}
-footer{padding-top:48px;font-size:13px;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
-.footer-right{display:flex;align-items:center;gap:16px}
-.footer-now{color:var(--text);transition:opacity .15s}
-.footer-now:hover{opacity:.6}
-.pspsps-btn{background:none;border:1px solid var(--border);border-radius:999px;padding:5px 12px;font-size:12px;color:var(--muted);font-family:var(--font-sans);transition:color .15s,border-color .15s}
-.pspsps-btn:hover{color:var(--text);border-color:#ccc}
-@media(max-width:480px){.nav-links{display:none}.hero{padding:80px 0 60px}.photo-grid{grid-template-columns:1fr 1fr;grid-auto-rows:140px}.photo-cell.wide{grid-column:span 2}}
+.hero { padding-top: 64px; padding-bottom: 72px; display: flex; flex-direction: column; gap: 20px; }
+.hero-title { font-size: clamp(30px, 5vw, 42px); font-weight: 500; line-height: 1.12; letter-spacing: -0.035em; max-width: 640px; }
+.hero-title .muted { display: block; color: var(--muted); }
+.hero-body { font-size: 16px; color: var(--text-2); max-width: 560px; }
+.hero-pipe { margin-top: 20px; }
+.hero-ctas { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.btn-primary, .btn-ghost { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 10px; font-size: 14px; font-weight: 500; transition: background .15s, color .15s, transform .15s var(--ease); }
+.btn-primary { background: var(--text); color: var(--bg); }
+.btn-primary:hover { background: var(--accent); color: #fff; }
+.btn-ghost { color: var(--text-2); }
+.btn-ghost:hover { background: var(--hover); color: var(--text); }
+.btn-primary:active, .btn-ghost:active { transform: scale(.98); }
+
+.work-row { align-items: center; }
+.work-left { display: flex; flex-direction: column; min-width: 0; }
+.stack-gap { display: flex; flex-direction: column; gap: 14px; align-items: flex-start; }
+
+.photos { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.photo { aspect-ratio: 3 / 4; border-radius: 8px; overflow: hidden; background: var(--hover); cursor: zoom-in; }
+.photo img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s var(--ease); }
+.photo:hover img { transform: scale(1.05); }
+
+.rec { width: 100%; text-align: left; }
+.rec:hover .row-title { color: var(--accent); }
+.rec-body { min-width: 0; }
+.rec-quote { color: var(--text); }
+.swap-enter-active, .swap-leave-active { transition: opacity .18s, transform .18s; }
+.swap-enter-from { opacity: 0; transform: translateY(3px); }
+.swap-leave-to { opacity: 0; transform: translateY(-3px); }
+
+.sect-lede { color: var(--muted); margin-bottom: 14px; }
+.sect-lede + .row { border-top: 1px solid var(--line); padding-top: 14px; }
+
+.contact-lede { color: var(--text-2); margin-bottom: 14px; }
+.contact-row { width: 100%; text-align: left; }
+.contact-row:first-of-type { padding-top: 14px; border-top: 1px solid var(--line); }
+.contact-row:hover .row-title { color: var(--accent); }
+
+.lightbox { position: fixed; inset: 0; z-index: 100001; background: rgba(8, 8, 7, .94); display: flex; align-items: center; justify-content: center; }
+.lb-img { max-width: 90vw; max-height: 88vh; object-fit: contain; border-radius: 6px; }
+.lb-btn { position: absolute; color: #fff; opacity: .6; width: 56px; height: 56px; font-size: 20px; }
+.lb-btn:hover { opacity: 1; }
+.lb-close { top: 16px; right: 16px; }
+.lb-prev, .lb-next { top: 50%; transform: translateY(-50%); font-size: 40px; }
+.lb-prev { left: 8px; } .lb-next { right: 8px; }
+.fade-enter-active, .fade-leave-active { transition: opacity .2s; }
+.fade-enter-from, .fade-leave-to { opacity: 0; }
+
+@media (max-width: 640px) {
+  .hero { padding-top: 32px; padding-bottom: 48px; }
+  .photos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .photo:nth-child(n + 4) { display: none; }
+  .work-row { flex-direction: column; align-items: flex-start; gap: 4px; }
+}
 </style>

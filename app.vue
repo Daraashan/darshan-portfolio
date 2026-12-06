@@ -2,6 +2,7 @@
   <div>
     <Cursor />
     <EasterEgg />
+    <CommandMenu />
     <NuxtPage />
   </div>
 </template>

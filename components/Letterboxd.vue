@@ -1,31 +1,25 @@
 <template>
-  <div v-if="films?.length" class="lb-grid">
-    <a v-for="film in films" :key="film.url" :href="film.url" target="_blank" class="lb-card">
-      <div class="lb-poster">
-        <img v-if="film.image" :src="film.image" :alt="film.title" />
-        <div v-else class="lb-poster-empty">{{ film.title[0] }}</div>
+  <div v-if="films?.length" class="films">
+    <a v-for="film in films" :key="film.url" :href="film.url" target="_blank" rel="noopener" class="film" :title="`${film.title} (${film.year})`">
+      <div class="poster">
+        <img v-if="film.image" :src="film.image" :alt="film.title" loading="lazy">
+        <span v-else>{{ film.title }}</span>
       </div>
-      <div class="lb-info">
-        <span class="lb-title">{{ film.title }}</span>
-        <span class="lb-year">{{ film.year }}</span>
-        <span class="lb-rating">{{ film.rating }}</span>
-      </div>
+      <span class="rating mono">{{ film.rating || '·' }}</span>
     </a>
   </div>
 </template>
+
 <script setup lang="ts">
 const { data: films } = await useFetch('/api/letterboxd')
 </script>
+
 <style scoped>
-.lb-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
-.lb-card{display:flex;flex-direction:column;gap:6px;transition:opacity .15s}
-.lb-card:hover{opacity:.75}
-.lb-poster{aspect-ratio:2/3;border-radius:4px;overflow:hidden;background:var(--border)}
-.lb-poster img{width:100%;height:100%;object-fit:cover;display:block}
-.lb-poster-empty{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--muted)}
-.lb-info{display:flex;flex-direction:column;gap:2px}
-.lb-title{font-size:11px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lb-year{font-size:10px;color:var(--muted)}
-.lb-rating{font-size:10px;color:var(--text)}
-@media(max-width:480px){.lb-grid{grid-template-columns:repeat(3,1fr)}}
+.films { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; width: 100%; }
+.film { display: flex; flex-direction: column; gap: 6px; }
+.poster { aspect-ratio: 2 / 3; border-radius: 6px; overflow: hidden; background: var(--hover); box-shadow: inset 0 0 0 1px var(--line); display: flex; align-items: center; justify-content: center; padding: 4px; font-size: 11px; color: var(--muted); text-align: center; }
+.poster img { width: 100%; height: 100%; object-fit: cover; margin: -4px; width: calc(100% + 8px); height: calc(100% + 8px); max-width: none; transition: transform .4s var(--ease); }
+.film:hover img { transform: translateY(-3px); }
+.rating { color: var(--muted); font-size: 11px; }
+@media (max-width: 640px) { .films { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 </style>

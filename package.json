@@ -4,11 +4,12 @@
   "scripts": {
     "dev": "nuxt dev",
     "build": "nuxt build",
-    "preview": "nuxt preview"
+    "preview": "nuxt preview",
+    "tokens": "node scripts/update-tokens.mjs"
   },
   "devDependencies": {
-    "nuxt": "^3.13.0",
-    "@nuxtjs/google-fonts": "^3.2.0"
+    "@nuxtjs/google-fonts": "^3.2.0",
+    "nuxt": "^3.13.0"
   },
   "dependencies": {
     "@vueuse/core": "^14.3.0",
